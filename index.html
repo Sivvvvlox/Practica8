@@ -8,10 +8,10 @@
 
 <style>
 body{
-    background:#132a13;
-    color:#fefae0;
+    background: #dcecf3;
+    color:#264653;
     text-align:center;
-    font-family: 'Fredoka', sans-serif;
+    font-family:'Fredoka', sans-serif;
 }
 
 h1{
@@ -19,8 +19,7 @@ h1{
 }
 
 #score{
-    font-size:24px;
-    margin:10px;
+    color:#1d3557;
 }
 
 #game{
@@ -45,15 +44,16 @@ h1{
 .wall{
     background: linear-gradient(
         135deg,
-        #4f772d,
-        #31572c
+        #4ea8de,
+        #52b788
     );
     border-radius: 10px;
-    border: 2px solid #90a955;
+    border: 2px solid #a8dadc;
     box-shadow: inset 0 2px 4px rgba(255,255,255,.25);
 }
+
 .path{
-    background:#1b4332;
+    background:#eef6f7;
 }
 
 .dot::after{
@@ -78,16 +78,17 @@ h1{
     color:red;
     font-size:24px;
 }
+
 h1{
-    font-size: 4rem;
-    font-weight: 700;
-    font-family: 'Fredoka', sans-serif;
-    color: #b7e4c7;
+    font-size:4rem;
+    font-weight:700;
+    font-family:'Fredoka', sans-serif;
+    color:#2d6a4f;
     text-shadow:
-        0 0 12px rgba(183,228,199,.5),
-        0 4px 8px rgba(0,0,0,.35);
-    letter-spacing: 2px;
+        0 2px 4px rgba(0,0,0,.15);
+    letter-spacing:2px;
 }
+
 </style>
 </head>
 <body>
@@ -95,7 +96,7 @@ h1{
 <h1>🐶Dog🥎Run🧒</h1>
 <div id="score">Points: 0</div>
 <div id="game"></div>
-<div id="lives">🦴🦴🦴</div>
+<div id="lives">🐕🐕🐕</div>
 <div id="message"></div>
 
 <script>
@@ -187,7 +188,7 @@ function removeDot(x,y){
         grid[i] = " ";
         game.children[i].classList.remove("dot");
         score += 1;
-        scoreEl.textContent = "Peces: " + score;
+        scoreEl.textContent = "Pelotas: " + score;
         checkWin();
     }
 }
@@ -269,7 +270,7 @@ function checkCollision(){
         pacman.y === ghost.y
     ){
         lives--;
-        livesEl.textContent = "🦴".repeat(lives);
+        livesEl.textContent = "🐕".repeat(lives);
 
         if(lives <= 0){
             messageEl.innerHTML =
