@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pac-Man HTML</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+    background:#000;
+    color:white;
+    text-align:center;
+    font-family: 'Fredoka', sans-serif;
+}
+
+h1{
+    color:pink;
+}
+
+#score{
+    font-size:24px;
+    margin:10px;
+}
+
+#game{
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(15, 32px);
+    grid-template-rows:repeat(15, 32px);
+    width:480px;
+}
+
+#lives{
+    font-size:28px;
+    margin-top:15px;
+}
+
+.cell{
+    width:32px;
+    height:32px;
+    box-sizing:border-box;
+}
+
+.wall{
+    background: linear-gradient(
+        135deg,
+        #ff9ecb,
+        #ff6ba6
+    );
+    border-radius: 10px;
+    border: 2px solid #ffd1e6;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.5);
+}
+.path{
+    background:#080808;
+}
+
+.dot::after{
+    content:"🐟";
+       font-size:15px;
+}
+.pacman::before{
+    content: "🐱";
+    font-size: 27px;
+}
+
+.ghost::before{
+    content: "🐙";
+    font-size: 27px;
+}
+.win{
+    color:pink;
+    font-size:24px;
+}
+
+.lose{
+    color:red;
+    font-size:24px;
+}
+h1{
+    font-size: 4rem;
+    font-weight: 700;
+    font-family: 'Fredoka', sans-serif;
+    color: #ff9ecb;
+    text-shadow:
+        0 0 10px rgba(255,255,255,.8),
+        0 4px 8px rgba(0,0,0,.25);
+    letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+
+<h1>🐱Not-A-Pac-Man🐟</h1>
+<div id="score">Points: 0</div>
+<div id="game"></div>
+<div id="lives">❤️❤️❤️</div>
+<div id="message"></div>
+
+<script>
+const map = [
+"###############",
+"#.............#",
+"#.###.###.###.#",
+"#.............#",
+"#.###.#.#.###.#",
+"#.....#.#.....#",
+"#####.#.#.#####",
+"#.............#",
+"#.###.###.###.#",
+"#.............#",
+"#.###.#.#.###.#",
+"#.....#.#.....#",
+"#.###.###.###.#",
+"#.............#",
+"###############"
+];
+
+const game = document.getElementById("game");
+const scoreEl = document.getElementById("score");
+const livesEl = document.getElementById("lives");
+const messageEl = document.getElementById("message");
+
+let grid = [];
+let score = 0;
+let lives = 3;
+
+let pacman = {
+    x:1,
+    y:1
+};
+
+let ghost = {
+    x:13,
+    y:13
+};
+
+function createMap(){
+    game.innerHTML = "";
+    grid = [];
+
+    map.forEach((row,y)=>{
+        [...row].forEach((cell,x)=>{
+            const div = document.createElement("div");
+            div.classList.add("cell");
+
+            if(cell === "#"){
+                div.classList.add("wall");
+                grid.push("#");
+            }else{
+                div.classList.add("path");
+                div.classList.add("dot");
+                grid.push(".");
+            }
+
+            game.appendChild(div);
+        });
+    });
+
+    removeDot(pacman.x,pacman.y);
+    drawCharacters();
+}
+
+function index(x,y){
+    return y * map[0].length + x;
+}
+
+function drawCharacters(){
+    document.querySelectorAll(".pacman")
+        .forEach(c=>c.classList.remove("pacman"));
+
+    document.querySelectorAll(".ghost")
+        .forEach(c=>c.classList.remove("ghost"));
+
+    game.children[index(pacman.x,pacman.y)]
+        .classList.add("pacman");
+
+    game.children[index(ghost.x,ghost.y)]
+        .classList.add("ghost");
+}
+
+function removeDot(x,y){
+    const i = index(x,y);
+
+    if(grid[i] === "."){
+        grid[i] = " ";
+        game.children[i].classList.remove("dot");
+        score += 1;
+        scoreEl.textContent = "Peces: " + score;
+        checkWin();
+    }
+}
+
+function movePacman(dx,dy){
+    const nx = pacman.x + dx;
+    const ny = pacman.y + dy;
+
+    if(map[ny][nx] !== "#"){
+        pacman.x = nx;
+        pacman.y = ny;
+
+        removeDot(nx,ny);
+        drawCharacters();
+
+        checkCollision();
+    }
+}
+
+document.addEventListener("keydown",(e)=>{
+    switch(e.key){
+        case "ArrowUp":
+            movePacman(0,-1);
+            break;
+        case "ArrowDown":
+            movePacman(0,1);
+            break;
+        case "ArrowLeft":
+            movePacman(-1,0);
+            break;
+        case "ArrowRight":
+            movePacman(1,0);
+            break;
+    }
+});
+
+function moveGhost(){
+
+    const dirs = [
+        [1,0],
+        [-1,0],
+        [0,1],
+        [0,-1]
+    ];
+
+    let bestMove = null;
+    let bestDistance = Infinity;
+
+    dirs.forEach(([dx, dy]) => {
+
+        const nx = ghost.x + dx;
+        const ny = ghost.y + dy;
+
+        if(map[ny][nx] !== "#"){
+
+            const distance =
+                Math.abs(nx - pacman.x) +
+                Math.abs(ny - pacman.y);
+
+            if(distance < bestDistance){
+                bestDistance = distance;
+                bestMove = [dx, dy];
+            }
+        }
+    });
+
+    if(bestMove){
+        ghost.x += bestMove[0];
+        ghost.y += bestMove[1];
+    }
+
+    drawCharacters();
+    checkCollision();
+}
+
+function checkCollision(){
+    if(
+        pacman.x === ghost.x &&
+        pacman.y === ghost.y
+    ){
+        lives--;
+        livesEl.textContent = "❤️".repeat(lives);
+
+        if(lives <= 0){
+            messageEl.innerHTML =
+                '<div class="lose">¡Has perdido!</div>';
+            clearInterval(ghostInterval);
+            return;
+        }
+
+        // Reiniciar posiciones
+        pacman.x = 1;
+        pacman.y = 1;
+
+        ghost.x = 13;
+        ghost.y = 13;
+
+        drawCharacters();
+    }
+}
+
+function checkWin(){
+    const remainingDots =
+        document.querySelectorAll(".dot").length;
+
+    if(remainingDots === 0){
+
+        messageEl.innerHTML =
+            '<div class="win">¡Has ganado!</div>';
+
+        clearInterval(ghostInterval);
+    }
+}
+
+createMap();
+
+const ghostInterval = setInterval(
+    moveGhost,
+    400
+);
+</script>
+
+</body>
+</html>
